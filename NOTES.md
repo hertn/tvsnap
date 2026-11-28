@@ -58,6 +58,7 @@ Timing on the Philips (Android 12): `screencap` takes about 0.5 s itself and the
 ## Release (public: github.com/hertn/tvsnap, page hertn.github.io/tvsnap from docs/)
 
 - `./build.sh` builds a universal app (x86_64 + arm64, lipo). arm64 compiles but has never run on Apple Silicon here.
+- Screenshots: docs/screenshots/*.jpg, shown on the page in the shared gallery from ~/hertn.github.io/tools/gallery.py (rerun it on docs/index.html after changing shots). Take them from `/Users/Shared/TV Screenshots` as the save folder, so no username shows; never from private shots without the user's OK.
 - New version: bump CFBundleShortVersionString + CFBundleVersion in Info.plist, add a CHANGELOG.md entry, `./build.sh release`, then `gh release create vX.Y dist/TVSnap-X.Y.zip`. dist/ is gitignored.
 - Version lives in Info.plist (CFBundleShortVersionString, CFBundleVersion). The standard About box shows it plus Credits.html.
 - adb: Google's prebuilt universal adb is bundled, with platform-tools' NOTICE.txt as `adb-NOTICE.txt` (same approach as scrcpy's macOS release). adb source is Apache 2.0.
