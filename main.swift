@@ -613,10 +613,9 @@ struct ContentView: View {
             b.sel.urls = store.shots.first.map { [$0] } ?? []
         }
         .onReceive(NotificationCenter.default.publisher(for: .tvsnapSaved)) { n in
-            // In the big view, jump to the shot just taken.
-            guard b.big, let url = n.object as? URL else { return }
-            b.sel.urls = [url]
-            b.sel.current = url
+            // In the big view, jump to the shot just taken. The very first shot also opens the big view.
+            guard let url = n.object as? URL, b.big || store.shots.count == 1 else { return }
+            store.open(url, b)
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             store.reload()

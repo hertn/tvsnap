@@ -41,7 +41,7 @@ Timing on the Philips (Android 12): `screencap` takes about 0.5 s itself and the
 - The window is always dark.
 - The camera bar has the latest-shot thumbnail, an iPhone-style shutter (with Shutter.aif sound and a flash, skipped under Reduce Motion) and a TV menu.
 - The unified toolbar has the folder button, Manage TVs and Move to Trash.
-- The app starts in the big view on the newest shot. A new capture taken in the big view jumps to it. The grid button or Esc goes back to the grid.
+- The app starts in the big view on the newest shot. A new capture taken in the big view jumps to it, and the very first shot in an empty folder opens the big view. The grid button or Esc goes back to the grid.
 - Selection: click, Cmd-click, Shift-click, Cmd-A. Delete or ⌘⌫ moves shots to the Trash (recoverable).
 - Menu bar: the Capture menu (Space, TV picker, ⇧⌘T Manage TVs, Choose Save Folder) and Edit › Move to Trash. These are disabled while the TVs sheet is open.
 
@@ -50,12 +50,12 @@ Timing on the Philips (Android 12): `screencap` takes about 0.5 s itself and the
 - yabai tiles the windows: float with `yabai -m window <id> --toggle float`, then `--move` and `--resize`.
 - System Events `click at` does not trigger SwiftUI tap gestures. Use a CGEvent click helper instead.
 
-## Before the public GitHub release (planned 2026-11-29, repo under hertn)
+## Release (repo hertn/tvsnap, not pushed yet)
 
-- [ ] Universal binary: also compile `-target arm64-apple-macos12.0` and `lipo`. Only x86_64 now; arm64 can't be tested on this Mac.
-- [ ] Check the adb redistribution licence. Google's platform-tools fall under the Android SDK licence, while adb source is Apache 2.0. Alternatives: build adb from source, or download it on first run.
-- [ ] Unsigned app: users must right-click › Open (or run `xattr -dr com.apple.quarantine`). Say this in the README.
-- [ ] Decide the app licence (MIT?).
-- [ ] README in hertn house style, plus screenshots of the app.
-- [ ] Release zip of TVSnap.app on GitHub Releases.
+- `./build.sh` builds a universal app (x86_64 + arm64, lipo). arm64 compiles but has never run on Apple Silicon here.
+- `./build.sh release` writes `dist/TVSnap-<version>.zip` (dist/ is gitignored). Upload it to GitHub Releases.
+- Version lives in Info.plist (CFBundleShortVersionString, CFBundleVersion). The standard About box shows it plus Credits.html.
+- adb: Google's prebuilt universal adb is bundled, with platform-tools' NOTICE.txt as `adb-NOTICE.txt` (same approach as scrcpy's macOS release). adb source is Apache 2.0.
+- App licence: MIT. Ad-hoc signed, not notarized: the README explains right-click › Open / Open Anyway / xattr.
+- [ ] App screenshots for the README: only when the user asks, from a throwaway folder with neutral content. The Desktop TV shots are private.
 - [ ] Optional: test pairing on a TV with Wireless debugging.
