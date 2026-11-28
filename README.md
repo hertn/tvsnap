@@ -14,6 +14,13 @@
 
 Press Space (or the shutter) and whatever is on your TV lands in a folder on your Mac, Desktop by default. TVSnap works over your home network with any Android TV or Google TV, needs no app on the TV, and keeps several TVs one click apart.
 
+<p align="center"><img src="docs/screenshots/viewer.jpg" alt="TVSnap showing a TV screenshot in the big view, with the filmstrip and shutter below" width="820"></p>
+
+<p align="center">
+  <img src="docs/screenshots/info.jpg" alt="Info sidebar beside a screenshot" width="405">
+  <img src="docs/screenshots/edit.jpg" alt="Crop tool with a 4:3 crop box and aspect ratios" width="405">
+</p>
+
 ## Features
 
 - **One key, one shot.** Space takes a screenshot in about 2 seconds. Press again right away and both shots are kept.
