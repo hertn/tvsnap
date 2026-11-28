@@ -50,10 +50,10 @@ Timing on the Philips (Android 12): `screencap` takes about 0.5 s itself and the
 - yabai tiles the windows: float with `yabai -m window <id> --toggle float`, then `--move` and `--resize`.
 - System Events `click at` does not trigger SwiftUI tap gestures. Use a CGEvent click helper instead.
 
-## Release (repo hertn/tvsnap, not pushed yet)
+## Release (public: github.com/hertn/tvsnap, page hertn.github.io/tvsnap from docs/)
 
 - `./build.sh` builds a universal app (x86_64 + arm64, lipo). arm64 compiles but has never run on Apple Silicon here.
-- `./build.sh release` writes `dist/TVSnap-<version>.zip` (dist/ is gitignored). Upload it to GitHub Releases.
+- New version: bump CFBundleShortVersionString + CFBundleVersion in Info.plist, add a CHANGELOG.md entry, `./build.sh release`, then `gh release create vX.Y dist/TVSnap-X.Y.zip`. dist/ is gitignored.
 - Version lives in Info.plist (CFBundleShortVersionString, CFBundleVersion). The standard About box shows it plus Credits.html.
 - adb: Google's prebuilt universal adb is bundled, with platform-tools' NOTICE.txt as `adb-NOTICE.txt` (same approach as scrcpy's macOS release). adb source is Apache 2.0.
 - App licence: MIT. Ad-hoc signed, not notarized: the README explains right-click › Open / Open Anyway / xattr.
