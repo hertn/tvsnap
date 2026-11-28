@@ -52,6 +52,8 @@ xattr -dr com.apple.quarantine /Applications/TVSnap.app
 
 No luck? Use **Pair with a code** in the TVs window, with the code from the TV's **Wireless debugging** screen.
 
+<p align="center"><img src="docs/screenshots/tvs.jpg" alt="The TVs window with a found TV, Find TVs, add by IP address, and the setup steps" width="640"></p>
+
 ## Good to know
 
 - Screenshots are 1920 × 1080 at most, even on a 4K TV, because that is the size Android TV draws its screen at.
