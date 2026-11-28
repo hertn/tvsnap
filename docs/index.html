@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TVSnap: free Android TV screenshot app for Mac</title>
+<meta name="description" content="TVSnap is a free Mac app that takes screenshots of your Android TV or Google TV over Wi-Fi. Press Space and the TV screen is saved as a PNG on your Mac. Open source, no ads.">
+<link rel="canonical" href="https://hertn.github.io/tvsnap/">
+<meta name="theme-color" content="#101019">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TVSnap">
+<meta property="og:title" content="TVSnap: free Android TV screenshot app for Mac">
+<meta property="og:description" content="Press Space on your Mac and your Android TV screen is saved as a PNG. Free and open source.">
+<meta property="og:url" content="https://hertn.github.io/tvsnap/">
+<meta property="og:image" content="https://hertn.github.io/tvsnap/icon.png">
+<meta property="og:image:alt" content="TVSnap icon: a camera in a viewfinder">
+<meta name="twitter:card" content="summary">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "TVSnap",
+  "description": "A free Mac app that takes screenshots of Android TV and Google TV over the network with adb and saves them as PNG files.",
+  "url": "https://hertn.github.io/tvsnap/",
+  "applicationCategory": "UtilitiesApplication",
+  "applicationSubCategory": "Screenshot tool",
+  "operatingSystem": "macOS 12 or later",
+  "downloadUrl": "https://github.com/hertn/tvsnap/releases/latest",
+  "image": "https://hertn.github.io/tvsnap/icon.png",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "hertn", "url": "https://github.com/hertn" },
+  "sameAs": ["https://github.com/hertn/tvsnap"]
+}
+</script>
+
+<style>
+:root{
+  --bg:#101019; --surface:#191926; --surface-2:#242436; --line:#2e2e44;
+  --text:#f1f1f8; --text-2:#adadc4; --text-3:#80809a;
+  --accent:#5a4ff0; --accent-2:#bcb6ff; --on-accent:#fff; --r:14px;
+  --btn:#5a4ff0; --fill:rgba(120,120,128,.24); --fill-2:rgba(120,120,128,.36);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.hero{text-align:center;padding-top:72px;padding-bottom:40px}
+.hero img.icon{width:96px;height:96px;border-radius:22px}
+h1{font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.08;margin:18px 0 8px;letter-spacing:-.02em}
+h1 span{color:var(--accent-2)}
+.tag{color:var(--text-2);margin:0 0 18px;font-size:1.2rem}
+.lede{max-width:640px;margin:0 auto 28px;font-size:1.1rem}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;text-decoration:none;font-weight:600;font-size:1rem;background:var(--fill);color:var(--text);transition:transform .12s,opacity .12s,background-color .12s}
+.btn:hover{background:var(--fill-2)}
+.btn.primary{background:var(--btn);color:#fff}
+.btn.primary:hover{opacity:.9}
+.btn:active{transform:scale(.97);opacity:.8}
+.btn:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:active{transform:none}}
+.note{color:var(--text-3);font-size:.9rem;margin-top:14px}
+figure{margin:0}
+.shot img{width:100%;height:auto;display:block;border-radius:var(--r);border:1px solid var(--line)}
+figcaption{color:var(--text-2);font-size:.9rem;margin-top:8px}
+section{padding-top:56px;padding-bottom:56px;border-top:1px solid var(--line)}
+h2{font-size:1.8rem;margin:0 0 20px;letter-spacing:-.01em}
+h3{font-size:1.05rem;margin:0 0 6px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card p{margin:0;color:var(--text-2)}
+.shots2{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+ol.steps{padding-left:1.2em}
+ol.steps li{margin-bottom:10px}
+code{background:var(--surface-2);padding:2px 6px;border-radius:6px;font-size:.9em}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--text-3);font-size:.9rem;text-align:center}
+
+.hub{padding-top:16px}
+.hub a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--fill);text-decoration:none;font-weight:600;font-size:.95rem;color:var(--text-2)}
+.hub a:hover{background:var(--fill-2);color:var(--text)}
+.hub a:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+header.hero{padding-top:40px}
+.feat{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.feat .card{display:flex;flex-direction:column;gap:6px}
+.ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent-2);margin-bottom:6px}
+.ic svg{width:22px;height:22px}
+
+
+section.wrap{padding-top:56px;padding-bottom:56px}   /* .wrap's side padding would otherwise cancel the section spacing */
+@media (max-width:600px){section.wrap{padding-top:40px;padding-bottom:40px}}
+</style>
+</head>
+<body>
+<nav class="hub wrap" aria-label="More by hertn"><a href="https://hertn.github.io/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg> All projects by hertn</a></nav>
+<main>
+  <header class="hero wrap">
+    <img class="icon" src="icon.png" width="96" height="96" alt="TVSnap icon">
+    <h1>TV<span>Snap</span></h1>
+    <p class="tag">Screenshots of your Android TV, saved straight to your Mac.</p>
+    <p class="lede">A free <strong>Android TV screenshot app for Mac</strong>. Press Space and whatever is on your TV lands as a PNG on your Desktop. Works over Wi-Fi with Android TV and Google TV, with nothing to install on the TV.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/hertn/tvsnap/releases/latest" target="_blank" rel="noopener">Download for Mac</a>
+      <a class="btn" href="https://github.com/hertn/tvsnap" target="_blank" rel="noopener">View on GitHub</a>
+    </div>
+    <p class="note">Free and open source (MIT), no ads. macOS 12 or later, Intel and Apple Silicon.</p>
+  </header>
+  <section class="wrap" aria-labelledby="features">
+    <h2 id="features">Features</h2>
+    <div class="feat">
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="4"/><path d="M5 7h3l2-3h4l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/></svg></div><h3>One key, one shot</h3><p>Press Space or the shutter and the TV screen is saved on your Mac in about 2 seconds. Press again right away and every shot is kept.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div><h3>Finds your TVs</h3><p>Scans your home network, connects and names each TV for you. Or add one by IP address, or pair with a Wireless debugging code.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><h3>Several TVs</h3><p>Living room, bedroom, a streaming stick: switch TVs from the menu next to the shutter.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div><h3>Built-in viewer</h3><p>A big view with a filmstrip and a grid. Arrow keys, Shift and Cmd selection, and Delete moves shots to the Trash.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></div><h3>Clear file names</h3><p>Saved as TV 2026-11-28 at 18.03.59 - Living Room.png, to the Desktop or any folder you choose.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><h3>Nothing to install</h3><p>No app on the TV and no developer tools on the Mac: adb comes inside TVSnap. Runs on Intel and Apple Silicon Macs.</p></div>
+    </div>
+  </section>
+  <section class="wrap" aria-labelledby="install">
+    <h2 id="install">Install</h2>
+    <ol class="steps">
+      <li>Download <a href="https://github.com/hertn/tvsnap/releases/latest" target="_blank" rel="noopener">TVSnap for Mac</a>, unzip it and move <strong>TVSnap.app</strong> to Applications.</li>
+      <li>TVSnap is not notarized by Apple, so the first time, right-click it and choose <strong>Open</strong>. On macOS 15 and later, open it once, then click <strong>Open Anyway</strong> in System Settings → Privacy &amp; Security.</li>
+      <li>On the TV, open Settings → Device Preferences → About and select <strong>Build</strong> 7 times. Then turn on <strong>USB debugging</strong> (and Network debugging if listed) in Developer options.</li>
+      <li>In TVSnap, click <strong>Find TVs</strong>, choose <strong>Allow</strong> on the TV and tick <strong>Always allow from this computer</strong>. Then press Space.</li>
+    </ol>
+    <p>Screenshots are 1920 × 1080 at most, even on 4K TVs. Some streaming apps show video as black because of copy protection. Building from source is in the <a href="https://github.com/hertn/tvsnap#readme" target="_blank" rel="noopener">README</a>.</p>
+  </section>
+  <section class="wrap" aria-labelledby="support">
+    <h2 id="support">Support</h2>
+    <p>TVSnap is free, with no ads. If you enjoy it, you can <a href="https://ko-fi.com/hertn" target="_blank" rel="noopener">buy me a coffee on Ko-fi</a>.</p>
+  </section>
+</main>
+<footer class="wrap">
+  Made by <a href="https://github.com/hertn" target="_blank" rel="noopener">hertn</a> with Claude. <a href="https://hertn.github.io/" target="_blank" rel="noopener">More projects</a>. Android TV and Google TV are trademarks of Google LLC; TVSnap is not affiliated with Google.
+</footer>
+</body>
+</html>

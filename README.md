@@ -1,10 +1,11 @@
-<p align="center"><img src="icon.png" alt="TVSnap icon" width="96" height="96"></p>
+<p align="center"><img src="docs/icon.png" alt="TVSnap icon" width="96" height="96"></p>
 
 <h1 align="center">TVSnap</h1>
 
 <p align="center"><b>Screenshots of your Android TV, saved straight to your Mac.</b></p>
 
 <p align="center">
+  <a href="https://hertn.github.io/tvsnap/"><img src="https://img.shields.io/badge/website-open-2ea44f?style=flat&amp;labelColor=15181e" alt="Website"></a>
   <a href="https://github.com/hertn/tvsnap/releases/latest"><img src="https://img.shields.io/github/v/release/hertn/tvsnap?style=flat&amp;labelColor=15181e" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/macOS-12%2B%20·%20Intel%20%26%20Apple%20Silicon-blue?style=flat&amp;labelColor=15181e" alt="macOS 12 or later, Intel and Apple Silicon">
   <a href="https://github.com/hertn/tvsnap/blob/main/LICENSE"><img src="https://img.shields.io/github/license/hertn/tvsnap?style=flat&amp;labelColor=15181e&amp;color=blue" alt="License"></a>
