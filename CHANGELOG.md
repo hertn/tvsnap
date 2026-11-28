@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1 (2026-11-28)
+
+- Edit screenshots (⌘E): crop with aspect ratios (Freeform, Original, Square, 16:9, 9:16, 4:3, 3:4, 3:2, 2:3), rotate, flip, Exposure, Brightness, Contrast, Highlights, Shadows, Saturation, Warmth and a curve. Double-click a slider to reset it.
+- Edits save over the screenshot, and the original is kept, so Revert to Original always works.
+- Copy Edits (⇧⌘C) and Paste Edits (⇧⌘V or the toolbar button) apply one edit to a whole selection.
+- Zoom in the big view: pinch, or double-tap with two fingers to jump to actual pixels and back. Drag to move around.
+- Info sidebar (⌘I) with the TV, date, size, format and file details.
+- Undo Move to Trash (⌘Z).
+- The filmstrip keeps the current shot in the centre.
+- Lighter grey backdrop, so the edges of dark screenshots stay visible.
+- About window: clearer Website and Source code links, and a broken character fixed.
+
 ## 1.0 (2026-11-28)
 
 First release.

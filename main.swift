@@ -236,6 +236,12 @@ final class Store: ObservableObject {
     @Published var status = ""
     @Published var pending = 0
     @Published var scanning = false
+    @Published var copiedEdit = UserDefaults.standard.data(forKey: "copiedEdit").flatMap { try? JSONDecoder().decode(Adjust.self, from: $0) } {
+        didSet { UserDefaults.standard.set(copiedEdit.flatMap { try? JSONEncoder().encode($0) }, forKey: "copiedEdit") }
+    }  // what Paste Edits applies: the last edit saved with Done, or Copy Edits; kept across launches
+    @Published var pasting = false
+    @Published var rev = 0  // bumped when a shot's pixels change in place (edit, revert), so views reload it
+    @Published private(set) var undoTrash: [[TrashedShot]] = []  // one entry per delete, newest last
     @Published var showTVs = false
     @Published var tvs: [TV] = [] { didSet { save() } }
     @Published var selectedID: UUID? { didSet { UserDefaults.standard.set(selectedID?.uuidString, forKey: "selected"); warmUp() } }
@@ -400,13 +406,78 @@ final class Store: ObservableObject {
         }
     }
 
-    /// Moves files to the Trash (recoverable).
+    /// Moves files to the Trash (recoverable), remembering where they went so Undo can put them back.
     func trash(_ urls: [URL]) {
         var failed = 0
-        for u in urls { do { try FileManager.default.trashItem(at: u, resultingItemURL: nil) } catch { failed += 1 } }
+        var moved: [TrashedShot] = []
+        for u in urls {
+            var out: NSURL?
+            do { try FileManager.default.trashItem(at: u, resultingItemURL: &out); if let t = out as URL? { moved.append(TrashedShot(original: u, inTrash: t)) } }
+            catch { failed += 1 }
+        }
+        if !moved.isEmpty { undoTrash.append(moved) }
         if failed > 0 { fail("Could not move \(failed) file\(failed == 1 ? "" : "s") to the Trash") }
         else { status = "Moved \(urls.count) to Trash" }
         reload()
+    }
+
+    /// Puts the last deleted shots back where they were and selects them.
+    func undoDelete(_ b: Browse) {
+        guard let last = undoTrash.popLast() else { return }
+        var back: [URL] = []
+        for t in last { if (try? FileManager.default.moveItem(at: t.inTrash, to: t.original)) != nil { back.append(t.original) } }
+        reload()
+        if back.count < last.count { fail("Could not put back \(last.count - back.count) file\(last.count - back.count == 1 ? "" : "s"). Was the Trash emptied?") }
+        else { status = "Put back \(back.count) from Trash" }
+        guard let first = shots.first(where: back.contains) else { return }
+        b.sel.current = first
+        b.sel.urls = b.big ? [first] : Set(back)
+    }
+
+    func saveEdit(_ url: URL, _ a: Adjust) {
+        guard a != Originals.settings(url) else { return }
+        do {
+            try Originals.save(url, a)
+            status = "Saved edit"
+            if a != Adjust() { copiedEdit = a }
+        } catch { fail("Could not save the edit: \(error.localizedDescription)") }
+        changed(url)
+    }
+
+    func copyEdits(_ url: URL) {
+        copiedEdit = Originals.settings(url)
+        status = "Copied edits"
+    }
+
+    /// Applies the copied edit to each shot, replacing any edit it had, off the main thread so a big batch doesn't freeze the window.
+    func pasteEdits(_ urls: [URL]) {
+        guard let e = copiedEdit, !urls.isEmpty, !pasting else { return }
+        pasting = true
+        status = "Applying edits to \(urls.count)…"
+        Task.detached {
+            var failed = 0
+            for u in urls where Originals.settings(u) != e {
+                do { try Originals.save(u, e) } catch { failed += 1 }
+            }
+            let failedCount = failed
+            await MainActor.run {
+                urls.forEach { thumbCache.removeObject(forKey: $0 as NSURL) }
+                self.rev += 1
+                self.pasting = false
+                if failedCount > 0 { self.fail("Could not edit \(failedCount) of \(urls.count)") }
+                else { self.status = "Pasted edits to \(urls.count)" }
+            }
+        }
+    }
+
+    func revert(_ url: URL) {
+        do { try Originals.revert(url); status = "Reverted to original" } catch { fail("Could not revert: \(error.localizedDescription)") }
+        changed(url)
+    }
+
+    private func changed(_ url: URL) {
+        thumbCache.removeObject(forKey: url as NSURL)
+        rev += 1
     }
 
     func stopAll() { sessions.values.forEach { $0.stop() } }
@@ -420,9 +491,13 @@ struct Selection {
     var current: URL?
 }
 
+struct TrashedShot { let original, inTrash: URL }
+
 final class Browse: ObservableObject {
     @Published var sel = Selection()
     @Published var big = false
+    @Published var info = false  // Info sidebar
+    @Published var edit = false  // editor open on sel.current
     @Published var flash = false
 }
 
@@ -490,6 +565,7 @@ func label(_ url: URL) -> String {
 struct Thumb: View {
     let url: URL
     var fill = false
+    @EnvironmentObject var store: Store
     @State private var image: NSImage?
     var body: some View {
         ZStack {
@@ -497,7 +573,7 @@ struct Thumb: View {
             if let image { Image(nsImage: image).resizable().aspectRatio(contentMode: fill ? .fill : .fit) }
         }
         .clipped()
-        .task(id: url) {
+        .task(id: "\(url.path)#\(store.rev)") {
             if let c = thumbCache.object(forKey: url as NSURL) { image = c; return }
             let u = url
             image = await Task.detached { loadImage(u, maxPixels: 480) }.value
@@ -508,13 +584,16 @@ struct Thumb: View {
 
 struct BigImage: View {
     let url: URL
+    var doubleClick: () -> Void
+    @EnvironmentObject var store: Store
     @State private var image: NSImage?
     var body: some View {
         ZStack {
-            Color.black
-            if let image { Image(nsImage: image).resizable().aspectRatio(contentMode: .fit) }
+            Color.backdrop
+            ZoomImage(image: image, key: url.path, doubleClick: doubleClick,
+                      showInFinder: { NSWorkspace.shared.activateFileViewerSelecting([url]) })
         }
-        .task(id: url) {
+        .task(id: "\(url.path)#\(store.rev)") {
             let u = url
             image = await Task.detached { NSImage(contentsOf: u) }.value
         }
@@ -584,9 +663,12 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            HStack(spacing: 0) {
             ZStack {
                 if store.shots.isEmpty {
                     empty
+                } else if b.edit, let cur = b.sel.current, store.shots.contains(cur) {
+                    EditorView(url: cur) { b.edit = false }.id(cur)
                 } else if b.big, let cur = b.sel.current, store.shots.contains(cur) {
                     bigView(cur)
                 } else {
@@ -595,9 +677,15 @@ struct ContentView: View {
                 Color.white.opacity(b.flash ? 0.55 : 0).allowsHitTesting(false)  // shutter flash
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            cameraBar
+                // Beside the picture, not over it, so the picture shrinks to fit and nothing is hidden.
+                if b.info && !b.edit && !store.shots.isEmpty {
+                    InfoPanel(url: infoURL).transition(.move(edge: .trailing))
+                }
+            }
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: b.info)
+            if !b.edit { cameraBar }
         }
-        .background(Color(white: 0.06))
+        .background(Color.panel)
         .background(shortcuts)
         .frame(minWidth: 720, minHeight: 500)
         .navigationTitle("TVSnap")
@@ -614,7 +702,7 @@ struct ContentView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .tvsnapSaved)) { n in
             // In the big view, jump to the shot just taken. The very first shot also opens the big view.
-            guard let url = n.object as? URL, b.big || store.shots.count == 1 else { return }
+            guard let url = n.object as? URL, !b.edit, b.big || store.shots.count == 1 else { return }
             store.open(url, b)
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
@@ -624,8 +712,14 @@ struct ContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: .tvsnapCaptured)) { _ in shutterFeedback() }
         .onChange(of: store.shots) { shots in
             b.sel.urls.formIntersection(shots)
-            if let c = b.sel.current, !shots.contains(c) { b.sel.current = nil }
+            if let c = b.sel.current, !shots.contains(c) { b.sel.current = nil; b.edit = false }
         }
+    }
+
+    /// The shot the Info sidebar describes: the one on screen, or the only one selected.
+    var infoURL: URL? {
+        if b.big { return b.sel.current }
+        return b.sel.urls.count == 1 ? b.sel.urls.first : nil
     }
 
     var subtitle: String {
@@ -636,19 +730,31 @@ struct ContentView: View {
 
     @ToolbarContentBuilder var toolbar: some ToolbarContent {
         ToolbarItem(placement: .navigation) {
-            if b.big {
+            if b.big && !b.edit {
                 Button { b.big = false } label: { Label("All Screenshots", systemImage: "square.grid.2x2") }
                     .help("Back to all screenshots (Esc)")
             }
         }
         ToolbarItemGroup(placement: .primaryAction) {
+            if b.big && !b.edit {
+                Button { b.edit = true } label: { Label("Edit", systemImage: "slider.horizontal.3") }
+                    .help("Crop, rotate and adjust this screenshot (⌘E)")
+            }
+            Button { b.info.toggle() } label: { Label("Info", systemImage: b.info ? "info.circle.fill" : "info.circle") }
+                .disabled(b.edit)
+                .help("Show info about the screenshot (⌘I)")
             Button { store.chooseFolder() } label: { Label(store.folder.lastPathComponent, systemImage: "folder") }
                 .labelStyle(.titleAndIcon)
                 .help("Save screenshots to \(store.folder.path)")
             Button { store.showTVs = true } label: { Label("Manage TVs", systemImage: "tv") }
                 .help("Add, rename or remove TVs (⇧⌘T)")
+            if store.copiedEdit != nil && !b.edit {
+                Button { store.pasteEdits(store.targets(b)) } label: { Label("Paste Edits", systemImage: "doc.on.clipboard") }
+                    .disabled(store.pasting || store.targets(b).isEmpty)
+                    .help("Apply your last edit to the selected screenshots (⇧⌘V)")
+            }
             Button { store.delete(store.targets(b), b) } label: { Label("Move to Trash", systemImage: "trash") }
-                .disabled(store.targets(b).isEmpty)
+                .disabled(b.edit || store.targets(b).isEmpty)
                 .help("Move the selected screenshots to the Trash (⌫)")
         }
     }
@@ -687,10 +793,9 @@ struct ContentView: View {
 
     func bigView(_ cur: URL) -> some View {
         VStack(spacing: 0) {
-            BigImage(url: cur).frame(maxWidth: .infinity, maxHeight: .infinity)
-                .onTapGesture(count: 2) { b.big = false }
-                .contextMenu { Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([cur]) } }
+            BigImage(url: cur) { b.big = false }.frame(maxWidth: .infinity, maxHeight: .infinity)
             // Filmstrip: where you are in the whole set; click, Cmd-click and Shift-click work like the grid.
+            GeometryReader { geo in
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(spacing: 6) {
@@ -701,15 +806,16 @@ struct ContentView: View {
                                 .onTapGesture { store.click(url, b) }
                         }
                     }
-                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    // Half the strip's width at each end, so even the first and last shot can sit in the centre:
+                    // the strip moves under a fixed current shot, like Photos and Lightroom.
+                    .padding(.horizontal, max(12, geo.size.width / 2 - 58 * 16 / 9 / 2)).padding(.vertical, 8)
                 }
-                .frame(height: 74)
                 .onAppear { proxy.scrollTo(cur, anchor: .center) }
-                .onChange(of: cur) { c in
-                    if reduceMotion { proxy.scrollTo(c, anchor: .center) }
-                    else { withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo(c, anchor: .center) } }
-                }
+                // No animation: the highlight changes at once, so an animated scroll would show it jump off centre first.
+                .onChange(of: cur) { c in proxy.scrollTo(c, anchor: .center) }
             }
+            }
+            .frame(height: 74)
         }
     }
 
@@ -762,7 +868,7 @@ struct ContentView: View {
         }
         .padding(.horizontal, 24)
         .frame(height: 96)
-        .background(Color.black)
+        .background(Color(white: 0.11))
     }
 
     func shutterFeedback() {
@@ -775,14 +881,14 @@ struct ContentView: View {
 
     /// Plain-key shortcuts for the main window only (the TVs sheet's text fields keep their keys).
     var shortcuts: some View {
-        Group {
+        Group { if !b.edit {
             Button("") { store.step(-1, b) }.keyboardShortcut(.leftArrow, modifiers: [])
             Button("") { store.step(1, b) }.keyboardShortcut(.rightArrow, modifiers: [])
             Button("") { store.delete(store.targets(b), b) }.keyboardShortcut(.delete, modifiers: [])
             Button("") { b.sel.urls = Set(store.shots) }.keyboardShortcut("a", modifiers: .command)
             Button("") { if b.sel.current != nil { b.big = true } }.keyboardShortcut(.return, modifiers: [])
             Button("") { b.big = false }.keyboardShortcut(.escape, modifiers: [])
-        }
+        } }
         .opacity(0).frame(width: 0, height: 0).accessibilityHidden(true)
     }
 }
@@ -902,7 +1008,7 @@ struct TVSnapApp: App {
             CommandMenu("Capture") {
                 Button("Take Screenshot") { store.captureNow() }
                     .keyboardShortcut(.space, modifiers: [])
-                    .disabled(store.tvs.isEmpty || store.showTVs)
+                    .disabled(store.tvs.isEmpty || store.showTVs || browse.edit)
                 Divider()
                 Picker("TV", selection: $store.selectedID) {
                     ForEach(store.tvs) { Text($0.name).tag(Optional($0.id)) }
@@ -912,11 +1018,32 @@ struct TVSnapApp: App {
                 Button("Choose Save Folder…") { store.chooseFolder() }
                     .disabled(store.showTVs)
             }
+            CommandGroup(replacing: .undoRedo) {
+                Button(store.undoTrash.isEmpty ? "Undo" : "Undo Move to Trash") { store.undoDelete(browse) }
+                    .keyboardShortcut("z", modifiers: .command)
+                    .disabled(store.showTVs || browse.edit || store.undoTrash.isEmpty)
+            }
             CommandGroup(after: .pasteboard) {
                 Divider()
                 Button("Move to Trash") { store.delete(store.targets(browse), browse) }
                     .keyboardShortcut(.delete, modifiers: .command)
-                    .disabled(store.showTVs || store.targets(browse).isEmpty)
+                    .disabled(store.showTVs || browse.edit || store.targets(browse).isEmpty)
+            }
+            CommandMenu("Image") {
+                Button("Edit") { browse.big = true; browse.edit = true }
+                    .keyboardShortcut("e", modifiers: .command)
+                    .disabled(store.showTVs || browse.edit || browse.sel.current == nil)
+                Divider()
+                Button("Copy Edits") { if let c = browse.sel.current { store.copyEdits(c) } }
+                    .keyboardShortcut("c", modifiers: [.command, .shift])
+                    .disabled(store.showTVs || browse.edit || !(browse.sel.current.map(Originals.isEdited) ?? false))
+                Button(store.targets(browse).count > 1 ? "Paste Edits to \(store.targets(browse).count) Screenshots" : "Paste Edits") { store.pasteEdits(store.targets(browse)) }
+                    .keyboardShortcut("v", modifiers: [.command, .shift])
+                    .disabled(store.showTVs || browse.edit || store.pasting || store.copiedEdit == nil || store.targets(browse).isEmpty)
+                Divider()
+                Button(browse.info ? "Hide Info" : "Show Info") { browse.info.toggle() }
+                    .keyboardShortcut("i", modifiers: .command)
+                    .disabled(store.showTVs || browse.edit)
             }
         }
     }

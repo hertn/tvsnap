@@ -10,6 +10,11 @@ TVSnap is a Mac app that takes screenshots of Android TVs over the network and s
 
 - `main.swift`: the whole app (adb wrapper, per-TV Session, network scan, Store, views).
 - `raw.swift`: converts raw `screencap` output to PNG on the Mac. `rawtest.swift` checks it, and build.sh runs that check.
+- `adjust.swift`: edits as data (`Adjust`: crop, quarter turns, flip, sliders, 5-point RGB curve), the Core Image pipeline, and the non-destructive save: the first save copies the untouched original to `~/Library/Application Support/TVSnap/Originals/<file name>` with `<file name>.json` settings beside it. Re-editing starts from that original; Revert copies it back. `adjusttest.swift` checks it, and build.sh runs that check.
+- `edit.swift`: the editor (Adjust and Crop tabs, ⌘E or the Edit toolbar button in the big view) and the Info sidebar (ⓘ / ⌘I, a panel on the right that the picture shrinks beside).
+- `zoom.swift`: big-view zoom on NSScrollView magnification: pinch, two-finger double-tap (smartMagnify) to actual pixels (min 2x) and back, click-drag pans.
+- Copy Edits ⇧⌘C / Paste Edits ⇧⌘V (Image menu + toolbar button): Done also sets the copied edit (`Store.copiedEdit`, UserDefaults "copiedEdit"); paste applies to the selection or the shot on screen, off the main thread.
+- Undo: ⌘Z puts the last deleted shots back from the Trash (`Store.undoTrash`, one entry per delete, cleared on quit).
 - `make-icon.swift`: one-off that draws `icon.icns` (rounded gradient square with the SF Symbol camera.viewfinder).
 - `Info.plist`: bundle id `com.hertn.tvsnap`, min macOS 12.0.
 - adb is copied from `~/Library/Android/sdk/platform-tools/adb` (universal x86_64+arm64) into Contents/Resources.

@@ -18,7 +18,9 @@ Press Space (or the shutter) and whatever is on your TV lands in a folder on you
 
 - **One key, one shot.** Space takes a screenshot in about 2 seconds. Press again right away and both shots are kept.
 - **Finds your TVs.** Scans your network, connects, and names each TV for you. Or add one by IP address, or pair with a Wireless debugging code.
-- **Built-in viewer.** A big view with a filmstrip and a grid, with arrow keys, Shift and Cmd selection, and Delete to move shots to the Trash.
+- **Built-in viewer.** A big view with a filmstrip and a grid, with arrow keys, Shift and Cmd selection, and Delete to move shots to the Trash. ⌘Z puts them back.
+- **Zoom and info.** Pinch to zoom, or double-tap with two fingers to jump to actual pixels. ⌘I shows the TV, date, size and file details in a sidebar.
+- **Quick edits.** ⌘E crops (Freeform, Original, Square, 16:9, 9:16, 4:3, 3:4, 3:2, 2:3), rotates and flips, with Exposure, Brightness, Contrast, Highlights, Shadows, Saturation, Warmth and a curve. Paste Edits (⇧⌘V) applies your last edit to a whole selection. The original is kept, so Revert always works.
 - **Clear names.** Files are saved as `TV 2026-11-28 at 18.03.59 - Living Room.png`, using the moment you pressed.
 - **Nothing to install.** adb comes inside the app.
 
