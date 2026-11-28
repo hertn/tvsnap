@@ -17,8 +17,9 @@ Press Space (or the shutter) and whatever is on your TV lands in a folder on you
 <p align="center"><img src="docs/screenshots/viewer.jpg" alt="TVSnap showing a TV screenshot in the big view, with the filmstrip and shutter below" width="820"></p>
 
 <p align="center">
-  <img src="docs/screenshots/info.jpg" alt="Info sidebar beside a screenshot" width="405">
-  <img src="docs/screenshots/edit.jpg" alt="Crop tool with a 4:3 crop box and aspect ratios" width="405">
+  <img src="docs/screenshots/tvs.jpg" alt="The TVs window: Find TVs, add by IP address, pair with a code, setup steps" width="270">
+  <img src="docs/screenshots/info.jpg" alt="Info sidebar beside a screenshot" width="270">
+  <img src="docs/screenshots/edit.jpg" alt="Crop tool with a 4:3 crop box and aspect ratios" width="270">
 </p>
 
 ## Features
@@ -51,8 +52,6 @@ xattr -dr com.apple.quarantine /Applications/TVSnap.app
 4. In TVSnap, click **Find TVs** and choose **Allow** on the TV. Tick **Always allow from this computer**.
 
 No luck? Use **Pair with a code** in the TVs window, with the code from the TV's **Wireless debugging** screen.
-
-<p align="center"><img src="docs/screenshots/tvs.jpg" alt="The TVs window with a found TV, Find TVs, add by IP address, and the setup steps" width="640"></p>
 
 ## Good to know
 
