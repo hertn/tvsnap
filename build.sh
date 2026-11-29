@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Build TVSnap.app (universal: Intel + Apple Silicon) into ~/Applications, with adb from the Android SDK bundled inside.
-# ./build.sh release  also writes dist/TVSnap-<version>.zip for GitHub Releases.
+# ./build.sh release  also writes dist/TVSnap-<version>.dmg (drag-to-Applications disk image) for GitHub Releases.
 set -e
 cd "${0:A:h}"
 [ -f icon.icns ] || { swift make-icon.swift && iconutil -c icns icon.iconset -o icon.icns && rm -rf icon.iconset; }
@@ -25,7 +25,6 @@ rm -rf "$app"; mv "$tmp" "$app"
 echo "built $app ($(lipo -archs "$app/Contents/MacOS/TVSnap"))"
 if [ "$1" = release ]; then
   v=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Info.plist)
-  mkdir -p dist; rm -f dist/TVSnap-$v.zip
-  ditto -c -k --keepParent "$app" dist/TVSnap-$v.zip
-  echo "wrote dist/TVSnap-$v.zip"
+  mkdir -p dist
+  ./make-dmg.sh "$app" dist/TVSnap-$v.dmg dmg-background.tiff
 fi

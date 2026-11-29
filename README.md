@@ -34,8 +34,8 @@ Press Space (or the shutter) and whatever is on your TV lands in a folder on you
 
 ## Install
 
-1. Download `TVSnap-x.y.zip` from [Releases](https://github.com/hertn/tvsnap/releases/latest) and unzip it.
-2. Move `TVSnap.app` to your Applications folder.
+1. Download `TVSnap-x.y.dmg` from [Releases](https://github.com/hertn/tvsnap/releases/latest) and open it.
+2. Drag `TVSnap` onto the Applications folder in the window that opens.
 3. The app is not notarized by Apple, so the first launch needs one extra step: right-click the app and choose **Open**. On macOS 15 and later, open it once, then go to **System Settings › Privacy & Security** and click **Open Anyway**.
 
 If macOS still refuses, run this once in Terminal:
@@ -65,7 +65,7 @@ Needs Xcode command line tools and the Android SDK Platform-Tools in `~/Library/
 
 ```sh
 ./build.sh           # builds a universal TVSnap.app into ~/Applications
-./build.sh release   # also writes dist/TVSnap-<version>.zip
+./build.sh release   # also writes dist/TVSnap-<version>.dmg
 ```
 
 ## Support
