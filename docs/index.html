@@ -223,7 +223,7 @@ dialog.gal-lb::backdrop{background:rgba(6,6,8,.95)}
     i = (n + th.length) % th.length; const t = th[i], im = t.querySelector('img');
     big.src = t.dataset.src; big.alt = im.alt; cap.textContent = t.dataset.cap + '  ·  ' + (i + 1) + ' of ' + th.length;
     lbImg.src = big.src; lbImg.alt = big.alt; lbCap.textContent = cap.textContent; resetZoom();
-    th.forEach((b, k) => b.setAttribute('aria-current', String(k === i))); t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    th.forEach((b, k) => b.setAttribute('aria-current', String(k === i))); const sp = t.parentNode, a = t.getBoundingClientRect(), b = sp.getBoundingClientRect(); sp.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2;   // scroll only the strip sideways, never the page
   };
   th.forEach((b, k) => b.addEventListener('click', () => show(k)));
   document.getElementById('galPrev').onclick = () => show(i - 1);
