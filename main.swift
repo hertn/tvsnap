@@ -1004,6 +1004,8 @@ struct TVSnapApp: App {
         .windowToolbarStyle(.unified)
         .commands {
             CommandGroup(replacing: .newItem) {}
+            // the standard About panel, minus the "(build)" it adds after the version
+            CommandGroup(replacing: .appInfo) { Button("About TVSnap") { NSApp.orderFrontStandardAboutPanel(options: [.version: ""]) } }
             // Every command is in the menu bar; the sheet's text fields keep Space and Delete while it is open.
             CommandMenu("Capture") {
                 Button("Take Screenshot") { store.captureNow() }

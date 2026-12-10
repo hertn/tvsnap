@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (2026-12-10)
+
+- About TVSnap shows just the version, without a build number after it.
+
 ## 1.1 (2026-11-28)
 
 - Edit screenshots (⌘E): crop with aspect ratios (Freeform, Original, Square, 16:9, 9:16, 4:3, 3:4, 3:2, 2:3), rotate, flip, Exposure, Brightness, Contrast, Highlights, Shadows, Saturation, Warmth and a curve. Double-click a slider to reset it.
