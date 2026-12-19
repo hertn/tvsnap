@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.1.2 (2026-12-19)
 
-- Check for Updates… (TVSnap menu): TVSnap checks GitHub at launch and daily, shows the release notes, then downloads, installs and relaunches itself.
+- Updates now download and install themselves: Install and Relaunch, no more dragging from a disk image. If you have an older version, update this one time the old way.
 
 ## 1.1.1 (2026-12-10)
 
