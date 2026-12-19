@@ -17,7 +17,7 @@ cp Info.plist "$tmp/Contents/"; cp icon.icns Credits.html "$tmp/Contents/Resourc
 cp "$sdk/adb" "$tmp/Contents/Resources/"
 cp "$sdk/NOTICE.txt" "$tmp/Contents/Resources/adb-NOTICE.txt"  # adb's open-source licences travel with the binary
 for arch in x86_64 arm64; do
-  swiftc -O -parse-as-library -target $arch-apple-macos12.0 main.swift raw.swift adjust.swift edit.swift zoom.swift -o $t/TVSnap-$arch
+  swiftc -O -parse-as-library -target $arch-apple-macos12.0 main.swift raw.swift adjust.swift edit.swift zoom.swift Updater.swift -o $t/TVSnap-$arch
 done
 lipo -create $t/TVSnap-x86_64 $t/TVSnap-arm64 -output "$tmp/Contents/MacOS/TVSnap"
 codesign -s - --force "$tmp"

@@ -985,7 +985,15 @@ struct TVsSheet: View {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     var store: Store?
-    func applicationDidFinishLaunching(_ n: Notification) { signal(SIGPIPE, SIG_IGN) }  // a dropped TV shell must not kill the app
+    func applicationDidFinishLaunching(_ n: Notification) {
+        signal(SIGPIPE, SIG_IGN)  // a dropped TV shell must not kill the app
+        updater.start()
+        // test hook for the self-install: TVSNAP_TEST_UPDATE=<dmg>:<version>
+        if let t = ProcessInfo.processInfo.environment["TVSNAP_TEST_UPDATE"], let i = t.lastIndex(of: ":") {
+            unsetenv("TVSNAP_TEST_UPDATE")   // or the relaunched copy (open inherits it) installs again, forever
+            if let problem = updater.install(URL(fileURLWithPath: String(t[..<i])), String(t[t.index(after: i)...])) { NSLog("update test: \(problem)") }
+        }
+    }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
     func applicationWillTerminate(_ n: Notification) { store?.stopAll() }
 }
@@ -1005,7 +1013,10 @@ struct TVSnapApp: App {
         .commands {
             CommandGroup(replacing: .newItem) {}
             // the standard About panel, minus the "(build)" it adds after the version
-            CommandGroup(replacing: .appInfo) { Button("About TVSnap") { NSApp.orderFrontStandardAboutPanel(options: [.version: ""]) } }
+            CommandGroup(replacing: .appInfo) {
+                Button("About TVSnap") { NSApp.orderFrontStandardAboutPanel(options: [.version: ""]) }
+                Button("Check for Updates…") { updater.check(nil) }
+            }
             // Every command is in the menu bar; the sheet's text fields keep Space and Delete while it is open.
             CommandMenu("Capture") {
                 Button("Take Screenshot") { store.captureNow() }

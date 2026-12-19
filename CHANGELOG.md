@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Check for Updates… (TVSnap menu): TVSnap checks GitHub at launch and daily, shows the release notes, then downloads, installs and relaunches itself.
+
 ## 1.1.1 (2026-12-10)
 
 - About TVSnap shows just the version, without a build number after it.
